@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeknoTakip — Premium Teknoloji & Envanter Yönetimi</title>
+  <meta name="description" content="Satın aldığınız teknoloji ürünlerini, fiyatlarını, garanti durumlarını ve harcama istatistiklerini takip edin.">
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background-glow"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="navbar">
+      <div class="logo-section">
+        <div class="logo-icon">⚡</div>
+        <div class="logo-text">
+          <h1>Tekno<span>Takip</span></h1>
+          <p>Kişisel Teknoloji & Envanter Takibi</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Live Exchange Rates Badge -->
+        <div class="rates-badge" id="ratesBadge" title="Canlı Döviz Kuru (Baz: TRY)">
+          <span class="rate-item">💵 1$ = <strong id="rateUsd">32.80 ₺</strong></span>
+          <span class="rate-item">💶 1€ = <strong id="rateEur">35.50 ₺</strong></span>
+        </div>
+
+        <!-- Currency Display Switcher -->
+        <div class="currency-switcher">
+          <label for="displayCurrency">Ana Gösterim:</label>
+          <select id="displayCurrency">
+            <option value="TRY">₺ TRY (Türk Lirası)</option>
+            <option value="USD">$ USD (Amerikan Doları)</option>
+            <option value="EUR">€ EUR (Euro)</option>
+          </select>
+        </div>
+
+        <!-- Add Product Button -->
+        <button class="btn btn-primary glow-effect" id="openAddModalBtn">
+          <span>+</span> Yeni Ürün Ekle
+        </button>
+      </div>
+    </header>
+
+    <!-- Dashboard Stats Grid -->
+    <section class="stats-grid">
+      <div class="stat-card glass-card">
+        <div class="stat-icon cyan-glow">💰</div>
+        <div class="stat-info">
+          <span class="stat-label">Toplam Envanter Değeri</span>
+          <h2 class="stat-value" id="statTotalValue">0 ₺</h2>
+          <span class="stat-sub" id="statTotalSub">~ $0 USD</span>
+        </div>
+      </div>
+
+      <div class="stat-card glass-card">
+        <div class="stat-icon purple-glow">📦</div>
+        <div class="stat-info">
+          <span class="stat-label">Kayıtlı Ürün Sayısı</span>
+          <h2 class="stat-value" id="statTotalItems">0</h2>
+          <span class="stat-sub">Farklı kategoride</span>
+        </div>
+      </div>
+
+      <div class="stat-card glass-card">
+        <div class="stat-icon green-glow">🛡️</div>
+        <div class="stat-info">
+          <span class="stat-label">Aktif Garanti</span>
+          <h2 class="stat-value" id="statActiveWarranty">0</h2>
+          <span class="stat-sub" id="statExpiredWarranty">0 süresi dolmuş</span>
+        </div>
+      </div>
+
+      <div class="stat-card glass-card">
+        <div class="stat-icon pink-glow">💎</div>
+        <div class="stat-info">
+          <span class="stat-label">En Pahalı Ekipman</span>
+          <h2 class="stat-value stat-small" id="statMostExpensiveName">Henüz Yok</h2>
+          <span class="stat-sub" id="statMostExpensivePrice">-</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content & Filter Bar -->
+    <main class="main-content">
+      <!-- Filter and Search Bar -->
+      <div class="filter-bar glass-card">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Ürün adı, mağaza veya seri no ara...">
+        </div>
+
+        <div class="filter-group">
+          <select id="filterCategory">
+            <option value="All">Tüm Kategoriler</option>
+            <option value="Bilgisayar">💻 Bilgisayar & Laptop</option>
+            <option value="Telefon & Tablet">📱 Telefon & Tablet</option>
+            <option value="Ses & Müzik">🎧 Ses & Müzik</option>
+            <option value="Donanım & Parça">💾 Donanım & Parça</option>
+            <option value="Akıllı Ev & TV">📺 Akıllı Ev & TV</option>
+            <option value="Konsol & Oyun">🎮 Konsol & Oyun</option>
+            <option value="Diğer">🔌 Diğer</option>
+          </select>
+
+          <select id="filterCurrency">
+            <option value="All">Tüm Para Birimleri</option>
+            <option value="TRY">₺ TRY</option>
+            <option value="USD">$ USD</option>
+            <option value="EUR">€ EUR</option>
+            <option value="GBP">£ GBP</option>
+          </select>
+
+          <select id="sortBy">
+            <option value="date_desc">📅 En Yeni Satın Alma</option>
+            <option value="date_asc">📅 En Eski Satın Alma</option>
+            <option value="price_desc">📈 Fiyat (Yüksekten Düşüğe)</option>
+            <option value="price_asc">📉 Fiyat (Düşükten Yükseğe)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <section class="products-section">
+        <div class="section-header">
+          <h3>Envanterdeki Ekipmanlar</h3>
+          <span class="badge badge-outline" id="filteredCountBadge">0 Ürün Gösteriliyor</span>
+        </div>
+        
+        <div class="products-grid" id="productsGrid">
+          <!-- Dynamically populated by app.js -->
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Veriler sunucudan yükleniyor...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analytics Section -->
+      <section class="analytics-section">
+        <div class="analytics-card glass-card">
+          <div class="card-header">
+            <h3>📊 Kategori Bazlı Harcama Dağılımı</h3>
+            <span class="badge badge-purple">Canlı Kurlar ile Hesaplandı</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>TeknoTakip &copy; 2026 — Antigravity ile tasarlandı. Sunucuda güvenle çalışır.</p>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Product Modal -->
+  <div class="modal-overlay" id="productModal">
+    <div class="modal glass-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">🆕 Yeni Ekipman Ekle</h3>
+        <button class="btn-close" id="closeModalBtn">&times;</button>
+      </div>
+
+      <form id="productForm">
+        <input type="hidden" id="productId">
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="name">Ürün Adı *</label>
+            <input type="text" id="name" required placeholder="Örn: MacBook Pro M3 Max 16&quot;">
+          </div>
+          <div class="form-group flex-1">
+            <label for="icon_url">İkon</label>
+            <select id="icon_url">
+              <option value="💻">💻 Bilgisayar</option>
+              <option value="📱">📱 Telefon / Tablet</option>
+              <option value="🎧">🎧 Kulaklık / Ses</option>
+              <option value="💾">💾 Donanım / SSD / RAM</option>
+              <option value="📺">📺 TV / Monitör</option>
+              <option value="🎮">🎮 Oyun Konsolu</option>
+              <option value="⌚">⌚ Akıllı Saat</option>
+              <option value="📷">📷 Kamera / Fotoğraf</option>
+              <option value="🔌">🔌 Aksesuar / Kablo</option>
+              <option value="🖥️">🖥️ Masaüstü PC</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="category">Kategori *</label>
+            <select id="category" required>
+              <option value="Bilgisayar">💻 Bilgisayar & Laptop</option>
+              <option value="Telefon & Tablet">📱 Telefon & Tablet</option>
+              <option value="Ses & Müzik">🎧 Ses & Müzik</option>
+              <option value="Donanım & Parça">💾 Donanım & Parça</option>
+              <option value="Akıllı Ev & TV">📺 Akıllı Ev & TV</option>
+              <option value="Konsol & Oyun">🎮 Konsol & Oyun</option>
+              <option value="Diğer">🔌 Diğer</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label for="price">Fiyat *</label>
+            <input type="number" step="0.01" id="price" required placeholder="0.00">
+          </div>
+          <div class="form-group flex-1">
+            <label for="currency">Para Birimi *</label>
+            <select id="currency">
+              <option value="TRY">₺ TRY</option>
+              <option value="USD">$ USD</option>
+              <option value="EUR">€ EUR</option>
+              <option value="GBP">£ GBP</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="purchase_date">Satın Alma Tarihi</label>
+            <input type="date" id="purchase_date">
+          </div>
+          <div class="form-group flex-1">
+            <label for="warranty_months">Garanti Süresi (Ay)</label>
+            <input type="number" id="warranty_months" value="24" placeholder="24">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="store">Satın Alınan Mağaza / Platform</label>
+            <input type="text" id="store" placeholder="Örn: Apple Store, Amazon, İncehesap">
+          </div>
+          <div class="form-group flex-1">
+            <label for="serial_number">Seri Numarası (S/N)</label>
+            <input type="text" id="serial_number" placeholder="Örn: C02G1234ABCD">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Ek Notlar / Özellikler</label>
+          <textarea id="notes" rows="2" placeholder="Örn: Uzay siyahı, 32GB RAM, garanti belgesi kutuda..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelBtn">Vazgeç</button>
+          <button type="submit" class="btn btn-primary glow-effect">💾 Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

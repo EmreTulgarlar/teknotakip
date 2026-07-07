@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  teknotakip:
+    build: .
+    container_name: teknotakip-app
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      # SQLite veritabanının kaybolmaması için sunucudaki ./data klasörünü bağla
+      - ./data:/app/data
+    environment:
+      - PORT=3000
+      - NODE_ENV=production

@@ -1,0 +1,24 @@
+{
+  "name": "teknotakip",
+  "version": "1.0.0",
+  "description": "TeknoTakip - Premium Teknoloji Takip ve Envanter Yönetim Uygulaması",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "tech",
+    "tracker",
+    "expense",
+    "inventory",
+    "gadgets"
+  ],
+  "author": "Antigravity AI",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "sqlite3": "^5.1.7"
+  }
+}
